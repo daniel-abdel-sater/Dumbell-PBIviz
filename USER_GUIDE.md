@@ -1,6 +1,6 @@
 # Dumbbell Chart — User Documentation
 
-> Covers version **1.1.0.0**. New in this version: [Split by (series)](#split-by-series), with baseline comparison.
+> Covers version **1.2.0.0**. New in this version: a colour for every text in the chart, see [Text](#text).
 
 ## Contents
 
@@ -26,7 +26,7 @@
   - [Axis](#axis)
   - [Legend](#legend)
   - [Colours](#colours)
-  - [Text sizes](#text-sizes)
+  - [Text](#text)
   - [Interaction (format card)](#interaction-format-card)
 - [Interaction](#interaction)
 - [Common gotchas](#common-gotchas)
@@ -251,6 +251,7 @@ Shown with a [Split by (series)](#split-by-series) field. **Layout** holds the s
 | Name position | Centre | Category name centred on its sub-rows, or level with the first one (Top) |
 | Blank series | Show text | Show text, or Hide the sub-row |
 | Blank text | not started | The text for a sub-row without a Start or an End |
+| Blank text colour | Follows the theme | Colour of that text |
 
 Then one section per series, named after its value:
 
@@ -281,7 +282,7 @@ When Start and End are equal, the row shows a single ring.
 | Setting | Default | What it does |
 |---|---|---|
 | Values at dots | Off | The start and end values above the dots. The start value gives way when the two would overlap. With series, shown when the sub-rows are high enough (about 34 px) |
-| Difference | On | The difference label after the right-most dot (before the left-most one when it doesn't fit), in the status colour |
+| Difference | On | The difference label after the right-most dot (before the left-most one when it doesn't fit), in the status colour unless you set one in [Text](#text) |
 | (fcst) tag | On | Adds `(fcst)` to the difference of forecast rows |
 | Summary line | On | The status counts under the rows |
 
@@ -291,10 +292,12 @@ When Start and End are equal, the row shows a single ring.
 |---|---|---|
 | Position | Bottom | Bottom or Top |
 | Gridlines | On | Dashed lines at each tick. Numbers: the 0 line is solid |
+| Gridline colour | Follows the theme | Also colours the dividers between categories when a series is bound |
 | Start at zero (numbers) | Off | Extends the scale to 0 |
 | Date ticks (dates) | Auto | Auto (up to 10 weeks: weekly, up to 18 months: monthly, else quarterly), Week, Month or Quarter |
 | Today line (dates) | On | Uses the [Reference date](#reference-date) measure, or today's date when it is blank |
 | Today label (dates) | Today | Text of the line's label, shown with its date, e.g. `Today · 8 Dec` |
+| Today colour (dates) | Follows the theme | The Today line, its label and its legend mark |
 
 ### Legend
 
@@ -311,17 +314,21 @@ When Start and End are equal, the row shows a single ring.
 | Good, Bad, On target, Start dot | — | Colour pickers, shown when Preset is Custom |
 | Warning | — | Colour picker, shown when Preset is Custom and a baseline series is set |
 
-### Text sizes
+### Text
 
-| Setting | Default | Range |
+Each text has its own size and colour. A colour you haven't set follows the [Theme](#theme) mode; once set, it stays the same in every mode. *Reset to default* makes it follow the mode again. Windows high contrast always uses its own colours.
+
+| Text | Size (default, range) | Colour |
 |---|---|---|
-| Legend | 15 | 10–28 |
-| Row names | 17 | 11–32 |
-| Series labels (with series) | 13 | 9–24 |
-| Value labels | 13 | 9–24 |
-| Difference labels | 16 | 10–32 |
-| Axis labels | 14 | 9–24 |
-| Summary | 15 | 10–28 |
+| Legend | 15, 10–28 | Legend colour |
+| Row names (Y axis) | 17, 11–32 | Row names (Y axis) colour |
+| Series labels (with series) | 13, 9–24 | Series labels colour |
+| Axis labels (X axis) | 14, 9–24 | Axis labels (X axis) colour |
+| Value labels | 13, 9–24 | Start value colour and End value colour |
+| Difference labels | 16, 10–32 | By status (default), or Custom: one colour for all |
+| Summary | 15, 10–28 | Summary colour |
+
+The Today label's colour is in [Axis](#axis), and the blank series text's colour is in [Series](#series).
 
 ### Interaction (format card)
 
@@ -446,6 +453,7 @@ Keys of `visual.objects`, as `card.property`. Leave a setting out to keep its de
 | `series.namePosition` | Name position | `centre`, `top` | `centre` |
 | `series.blankMode` | Blank series | `text`, `hide` | `text` |
 | `series.blankText` | Blank text | Any text | `not started` |
+| `series.blankColor` | Blank text colour | Colour | theme mode |
 | `series.lineStyle` | Line style, per series | `solid`, `dashed` | 2nd series `dashed`, others `solid` |
 | `series.lineColor` | Line colour, per series | Colour | `#A4C8E1`, `#66788A`, `#3A4A5C`, then theme colours |
 | `series.lineWidth` | Line width (px), per series | 1–18 | 1st series 3, others `shapes.lineWidth` |
@@ -462,10 +470,12 @@ Keys of `visual.objects`, as `card.property`. Leave a setting out to keep its de
 | `labels.showSummary` | Summary line | true / false | true |
 | `axis.position` | Position | `bottom`, `top` | `bottom` |
 | `axis.gridlines` | Gridlines | true / false | true |
+| `axis.gridlineColor` | Gridline colour | Colour | theme mode |
 | `axis.startAtZero` | Start at zero (numbers) | true / false | false |
 | `axis.dateTicks` | Date ticks | `auto`, `week`, `month`, `quarter` | `auto` |
 | `axis.showReference` | Today line | true / false | true |
 | `axis.referenceLabel` | Today label | Any text | `Today` |
+| `axis.referenceColor` | Today colour | Colour | theme mode |
 | `legend.show` | Show | true / false | true |
 | `legend.position` | Position | `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` | `TopRight` |
 | `colors.preset` | Preset | `greenRed`, `blueOrange`, `accentGrey`, `custom` | `greenRed` |
@@ -474,13 +484,22 @@ Keys of `visual.objects`, as `card.property`. Leave a setting out to keep its de
 | `colors.onTarget` | On target, when Preset is custom | Colour | `#a3adbd` |
 | `colors.start` | Start dot, when Preset is custom | Colour | `#8b97aa` |
 | `colors.warning` | Warning, when Preset is custom | Colour | `#fbbf24` |
-| `text.legendSize` | Legend | 10–28 | 15 |
-| `text.namesSize` | Row names | 11–32 | 17 |
-| `text.seriesSize` | Series labels | 9–24 | 13 |
-| `text.valuesSize` | Value labels | 9–24 | 13 |
-| `text.diffSize` | Difference labels | 10–32 | 16 |
-| `text.axisSize` | Axis labels | 9–24 | 14 |
-| `text.summarySize` | Summary | 10–28 | 15 |
+| `text.legendColor` | Legend colour | Colour | theme mode |
+| `text.namesColor` | Row names (Y axis) colour | Colour | theme mode |
+| `text.seriesColor` | Series labels colour | Colour | theme mode |
+| `text.axisColor` | Axis labels (X axis) colour | Colour | theme mode |
+| `text.startValueColor` | Start value colour | Colour | theme mode |
+| `text.endValueColor` | End value colour | Colour | theme mode |
+| `text.summaryColor` | Summary colour | Colour | theme mode |
+| `text.diffColorBy` | Difference labels colour | `status`, `custom` | `status` |
+| `text.diffColor` | Custom colour, when `diffColorBy` is `custom` | Colour | theme mode |
+| `text.legendSize` | Legend size | 10–28 | 15 |
+| `text.namesSize` | Row names (Y axis) size | 11–32 | 17 |
+| `text.seriesSize` | Series labels size | 9–24 | 13 |
+| `text.valuesSize` | Value labels size | 9–24 | 13 |
+| `text.diffSize` | Difference labels size | 10–32 | 16 |
+| `text.axisSize` | Axis labels (X axis) size | 9–24 | 14 |
+| `text.summarySize` | Summary size | 10–28 | 15 |
 | `interaction.dimOpacity` | Dim others (%) | 10–60 | 30 |
 
 How each kind of value is written:
