@@ -27,6 +27,7 @@
 - [Interaction](#interaction)
 - [Common gotchas](#common-gotchas)
 - [Tips](#tips)
+- [Report files reference (PBIP)](#report-files-reference-pbip)
 - [Support](#support)
 
 ---
@@ -289,6 +290,174 @@ When Start and End are equal, the row shows a single ring.
 - **Colour-blind readers** — Colours → Preset Blue / orange
 - **High contrast** — Windows high-contrast themes are applied automatically; the selected row gets an outline instead of dimming the others
 - **Bookmarks** — keep and restore the selection
+
+---
+
+## Report files reference (PBIP)
+
+For writing the visual straight into a Power BI project (`.pbip`, PBIR format), by script or with an AI assistant. Not needed when you build the report in Power BI Desktop.
+
+- **Visual type (GUID)**: `danbiDumbbellC6832D22`
+- Close Power BI Desktop before editing the files, and reopen the project afterwards.
+
+### Adding the visual to a project
+
+The simplest way is to import the `.pbiviz` once in Power BI Desktop (Visualizations pane → **…** → Import a visual from a file) and save. By hand:
+
+1. A `.pbiviz` is a zip file. Extract it to `<Report>.Report/CustomVisuals/danbiDumbbellC6832D22/`, so that folder holds `package.json` and `resources/danbiDumbbellC6832D22.pbiviz.json`.
+2. Add this entry to `resourcePackages` in `<Report>.Report/definition/report.json`:
+
+```json
+{
+  "name": "danbiDumbbellC6832D22",
+  "type": "CustomVisual",
+  "items": [
+    {
+      "name": "danbiDumbbellC6832D22.pbiviz.json",
+      "path": "danbiDumbbellC6832D22.pbiviz.json",
+      "type": "CustomVisualMetadata"
+    }
+  ]
+}
+```
+
+### Field names
+
+Keys of `visual.query.queryState`:
+
+| Internal name | Field | Takes | Max | Required |
+|---|---|---|---|---|
+| `category` | Category | A column, never a measure | 1 | ✅ |
+| `start` | Start | A measure or an aggregated column | 1 | ✅ |
+| `end` | End | A measure or an aggregated column | 1 | ✅ |
+| `endForecast` | End forecast | A measure or an aggregated column | 1 | ⚪ |
+| `reference` | Reference date | A measure or an aggregated column | 1 | ⚪ |
+| `tooltips` | Tooltips | Measures or aggregated columns | — | ⚪ |
+
+A date column must be aggregated: `"Function": 3` is Earliest, `"Function": 4` is Latest.
+
+### Setting names
+
+Keys of `visual.objects`, as `card.property`. Leave a setting out to keep its default. Text values are case-sensitive.
+
+| Internal name | Setting | Values | Default |
+|---|---|---|---|
+| `theme.mode` | Mode | `transparent`, `dark`, `light` | `transparent` |
+| `comparison.betterWhenNumber` | Better when End is (numbers) | `higher`, `lower` | `higher` |
+| `comparison.betterWhenDate` | Better when End is (dates) | `earlier`, `later` | `earlier` |
+| `comparison.toleranceNumber` | On-target tolerance (%) | 0–1000 | 2 |
+| `comparison.toleranceDate` | On-target tolerance (dates) | 0–1000, in the date unit | 3 |
+| `comparison.diffLabel` | Difference label (numbers) | `percent`, `absolute` | `percent` |
+| `comparison.dateUnit` | Date unit | `days`, `business`, `weeks` | `days` |
+| `rows.sortBy` | Sort by | `data`, `diff`, `start`, `end`, `category` | `data` |
+| `rows.heightMode` | Row height | `auto`, `fixed` | `auto` |
+| `rows.height` | Height (px), when fixed | 28–160 | 92 |
+| `rows.nameWidthMode` | Name width | `auto`, `fixed` | `auto` |
+| `rows.nameWidth` | Width (px), when fixed | 80–600 | 280 |
+| `rows.zebra` | Alternate row background | true / false | false |
+| `shapes.dotSize` | Dot size (px) | 6–28 | 14 |
+| `shapes.lineWidth` | Line width (px) | 2–18 | 6 |
+| `shapes.lineOpacity` | Line opacity (%) | 10–100 | 55 |
+| `shapes.startStyle` | Start dot | `hollow`, `filled` | `hollow` |
+| `shapes.forecastStyle` | Forecast end dot | `hollowDashed`, `filledDashed` | `hollowDashed` |
+| `labels.showValues` | Values at dots | true / false | false |
+| `labels.showDiff` | Difference | true / false | true |
+| `labels.showForecastTag` | (fcst) tag | true / false | true |
+| `labels.showSummary` | Summary line | true / false | true |
+| `axis.position` | Position | `bottom`, `top` | `bottom` |
+| `axis.gridlines` | Gridlines | true / false | true |
+| `axis.startAtZero` | Start at zero (numbers) | true / false | false |
+| `axis.dateTicks` | Date ticks | `auto`, `week`, `month`, `quarter` | `auto` |
+| `axis.showReference` | Today line | true / false | true |
+| `axis.referenceLabel` | Today label | Any text | `Today` |
+| `legend.show` | Show | true / false | true |
+| `legend.position` | Position | `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` | `TopRight` |
+| `colors.preset` | Preset | `greenRed`, `blueOrange`, `accentGrey`, `custom` | `greenRed` |
+| `colors.good` | Good, when Preset is custom | Colour | `#34d399` |
+| `colors.bad` | Bad, when Preset is custom | Colour | `#f87171` |
+| `colors.onTarget` | On target, when Preset is custom | Colour | `#a3adbd` |
+| `colors.start` | Start dot, when Preset is custom | Colour | `#8b97aa` |
+| `text.legendSize` | Legend | 10–28 | 15 |
+| `text.namesSize` | Row names | 11–32 | 17 |
+| `text.valuesSize` | Value labels | 9–24 | 13 |
+| `text.diffSize` | Difference labels | 10–32 | 16 |
+| `text.axisSize` | Axis labels | 9–24 | 14 |
+| `text.summarySize` | Summary | 10–28 | 15 |
+| `interaction.dimOpacity` | Dim others (%) | 10–60 | 30 |
+
+How each kind of value is written:
+
+| Kind | JSON |
+|---|---|
+| Text or choice | `{ "expr": { "Literal": { "Value": "'diff'" } } }` (single quotes inside the string) |
+| Number | `{ "expr": { "Literal": { "Value": "5D" } } }` |
+| True / false | `{ "expr": { "Literal": { "Value": "true" } } }` |
+| Colour | `{ "solid": { "color": { "expr": { "Literal": { "Value": "'#34d399'" } } } } }` |
+
+### Example
+
+The `visual` part of a `visual.json`: milestones, plan vs actual with a forecast, worst first, 5 business days of tolerance. Here `Actual Finish` and `Forecast Finish` are measures, and `Plan date` is a column set to Earliest.
+
+```json
+"visual": {
+  "visualType": "danbiDumbbellC6832D22",
+  "query": {
+    "queryState": {
+      "category": {
+        "projections": [{
+          "field": { "Column": { "Expression": { "SourceRef": { "Entity": "Projects" } }, "Property": "Milestone" } },
+          "queryRef": "Projects.Milestone",
+          "nativeQueryRef": "Milestone",
+          "active": true
+        }]
+      },
+      "start": {
+        "projections": [{
+          "field": {
+            "Aggregation": {
+              "Expression": { "Column": { "Expression": { "SourceRef": { "Entity": "Projects" } }, "Property": "Plan date" } },
+              "Function": 3
+            }
+          },
+          "queryRef": "Min(Projects.Plan date)",
+          "nativeQueryRef": "Earliest Plan date",
+          "displayName": "Plan"
+        }]
+      },
+      "end": {
+        "projections": [{
+          "field": { "Measure": { "Expression": { "SourceRef": { "Entity": "Projects" } }, "Property": "Actual Finish" } },
+          "queryRef": "Projects.Actual Finish",
+          "nativeQueryRef": "Actual Finish",
+          "displayName": "Actual"
+        }]
+      },
+      "endForecast": {
+        "projections": [{
+          "field": { "Measure": { "Expression": { "SourceRef": { "Entity": "Projects" } }, "Property": "Forecast Finish" } },
+          "queryRef": "Projects.Forecast Finish",
+          "nativeQueryRef": "Forecast Finish",
+          "displayName": "Forecast"
+        }]
+      }
+    }
+  },
+  "objects": {
+    "comparison": [{
+      "properties": {
+        "toleranceDate": { "expr": { "Literal": { "Value": "5D" } } },
+        "dateUnit": { "expr": { "Literal": { "Value": "'business'" } } }
+      }
+    }],
+    "rows": [{
+      "properties": {
+        "sortBy": { "expr": { "Literal": { "Value": "'diff'" } } }
+      }
+    }]
+  },
+  "drillFilterOtherVisuals": true
+}
+```
 
 ---
 
